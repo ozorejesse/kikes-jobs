@@ -9,7 +9,7 @@ A Next.js + Supabase remote-job catalogue designed for Vercel. The homepage show
 - Conservatively includes only remote listings whose source text explicitly indicates Nigeria, Africa, worldwide/global or any-country eligibility. A remote label alone is not enough.
 - Deduplicates by application URL and preserves the first-found timestamp while updating `last_seen_at`.
 - Shows the latest six jobs at the top and the remaining saved catalogue below, ordered by first-found date.
-- Supports two separate candidate profiles (Kike's e-commerce/data/operations profile and Jesse's business-management/admin/data/HR/operations profile) using transparent keyword-based matching. Visitors can switch between both profiles or view the combined catalogue.
+- Supports two separate candidate profiles (Kike's e-commerce/marketplace/business-analysis profile and Jesse's administration/project-coordination/junior-data profile) using transparent keyword-based matching. Visitors can switch between both profiles or view the combined catalogue.
 - Stores source and sync history in Supabase.
 
 ## Zero-budget architecture
@@ -52,13 +52,13 @@ npm run dev
 
 ## Two candidate profiles
 
-The homepage profile selector filters the shared catalogue: `you` (shown as Kike) targets specific analyst, e-commerce, marketplace, revenue/sales operations, pricing, inventory and reporting job titles; `girlfriend` (shown as Jesse) targets specific data/reporting/BI, MIS, catalogue, administration, HR/recruitment, project coordination, executive support and business-support job titles. Matching is based on job titles, not incidental skills mentioned in descriptions, to reduce irrelevant results.
+The homepage profile selector filters the shared catalogue: `kike` targets e-commerce, marketplace, business/data analysis, SQL, reporting, pricing, inventory and commercial operations roles; `jesse` targets administration, legal secretarial, junior data/reporting, HR/recruitment, project coordination and executive/business support roles. A job can match both. These tags are keyword-based and need human review.
 
 ## Editing the candidate profile
 
-The discovery logic requires remote roles with Nigeria/Africa/worldwide eligibility and now matches the two candidate profiles using specific job-title patterns in `lib/jobs.ts`. For a more advanced matching layer, add an explicit relevance score and role keywords before saving records.
+The current discovery logic is broad and focused on remote roles with Nigeria/Africa/worldwide eligibility. To tune job titles, edit source query parameters in `lib/jobs.ts` (especially the Adzuna query) and the client category filters in `app/page.tsx`. For a more advanced matching layer, add an explicit relevance score and role keywords before saving records.
 
 
 ### Separate salary floor
 
-The `you` profile applies a minimum salary floor of ₦2,000,000 per month when a listing clearly states compensation in Nigerian naira. Explicitly lower NGN salaries are not tagged as a match for `you`. The girlfriend profile is unaffected. Listings with undisclosed salary or a salary in another currency are retained because the free feeds do not provide a reliable FX-normalized comparison; check those listings manually. The database migration adds `min_salary_ngn_monthly` and can be re-run safely.
+The `kike` profile applies a minimum salary floor of ₦2,000,000 per month when a listing clearly states compensation in Nigerian naira. Explicitly lower NGN salaries are not tagged as a match for `you`. The Jesse profile is unaffected. Listings with undisclosed salary or a salary in another currency are retained because the free feeds do not provide a reliable FX-normalized comparison; check those listings manually. The database migration adds `min_salary_ngn_monthly` and can be re-run safely.
