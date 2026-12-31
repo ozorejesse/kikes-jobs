@@ -61,4 +61,4 @@ The current discovery logic is broad and focused on remote roles with Nigeria/Af
 
 ### Separate salary floor
 
-The `kike` profile applies a minimum salary floor of ₦2,000,000 per month when a listing clearly states compensation in Nigerian naira. Explicitly lower NGN salaries are not tagged as a match for `you`. The Jesse profile is unaffected. Listings with undisclosed salary or a salary in another currency are retained because the free feeds do not provide a reliable FX-normalized comparison; check those listings manually. The database migration adds `min_salary_ngn_monthly` and can be re-run safely.
+The `kike` profile applies a minimum salary floor of ₦2,000,000 per month when a listing clearly states compensation in Nigerian naira. Explicitly lower NGN salaries are not tagged as a match for `kike`. The Jesse profile is unaffected. Listings with undisclosed salary or a salary in another currency are retained because the free feeds do not provide a reliable FX-normalized comparison; check those listings manually. The database migration adds `min_salary_ngn_monthly` and can be re-run safely.
