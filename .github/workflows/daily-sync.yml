@@ -1,18 +1,40 @@
-
-name: Daily job sync
+name: Daily Kike's Jobs sync
 
 on:
   schedule:
-    - cron: "0 7 * * *"
+    # 07:00 UTC = 08:00 Lagos time
+    - cron: '0 7 * * *'
   workflow_dispatch:
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Sync jobs
+      - name: Trigger the protected catalogue sync
+        env:
+          SITE_URL: ${{ secrets.KIKES_JOBS_SITE_URL }}
+          CRON_SECRET: ${{ secrets.KIKES_JOBS_CRON_SECRET }}
         run: |
-          curl --fail --show-error --silent \
-            -X POST \
-            "${{ secrets.KIKES_JOBS_SITE_URL }}/api/cron/sync" \
-            -H "Authorization: Bearer ${{ secrets.KIKES_JOBS_CRON_SECRET }}"
+          if [ -z "$SITE_URL" ]; then
+            echo "Missing KIKES_JOBS_SITE_URL secret"
+            exit 1
+          fi
+
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Missing KIKES_JOBS_CRON_SECRET secret"
+            exit 1
+          fi
+
+          HTTP_STATUS=$(curl -sS --retry 2 \
+            -o sync-response.txt \
+            -w "%{http_code}" \
+            -X POST "${SITE_URL%/}/api/cron/sync" \
+            -H "Authorization: Bearer $CRON_SECRET")
+
+          echo "Sync endpoint returned HTTP $HTTP_STATUS"
+          cat sync-response.txt
+
+          case "$HTTP_STATUS" in
+            2*) echo "Sync request completed successfully." ;;
+            *) echo "Sync request failed."; exit 1 ;;
+          esac
