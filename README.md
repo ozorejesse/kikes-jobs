@@ -18,7 +18,7 @@ The initial build uses free tiers: Vercel Hobby for hosting, Supabase Free for p
 
 ## Important limitations
 
-This is an automated discovery tool, not a guarantee that every vacancy is still open or that every employer will accept every Nigerian applicant. Public job-board feeds can lag or contain stale listings. Applicants should confirm availability and work-country eligibility on the employer's application page. The app does not scrape private sites or bypass application restrictions. The daily pull is scheduled for 08:00 WAT; Vercel cron delivery can be delayed slightly by the platform.
+This is an automated discovery tool, not a guarantee that every vacancy is still open or that every employer will accept every Nigerian applicant. Public job-board feeds can lag or contain stale listings. Applicants should confirm availability and work-country eligibility on the employer's application page. The app does not scrape private sites or bypass application restrictions. The daily pull is scheduled for 08:00 WAT; GitHub Actions delivery can be delayed slightly by the platform.
 
 ## Deploy to Vercel
 
@@ -52,13 +52,15 @@ npm run dev
 
 ## Two candidate profiles
 
-The homepage profile selector filters the shared catalogue: `kike` targets administration, legal secretarial, junior data/reporting, HR/recruitment, project coordination and executive/business support roles; `jesse` targets e-commerce, marketplace, business/data analysis, SQL, reporting, pricing, inventory and commercial operations roles. A job can match both. The job title must match a defined role family; description-only skill mentions cannot qualify unrelated vacancies. Cards are colour-coded and explicitly labelled Kike (green), Jesse (purple), or Both (blue). Kike's known NGN salary floor is ₦300,000/month; Jesse's is ₦2,000,000/month. Undisclosed and foreign-currency salaries remain visible for review. These are automated screening suggestions, not guarantees; review the original listing before applying.
+The homepage profile selector filters the shared catalogue: `kike` targets administration, legal secretarial, junior data/reporting, HR/recruitment, project coordination and executive/business support roles; `jesse` targets e-commerce, marketplace, business/data analysis, SQL, reporting, pricing, inventory and commercial operations roles. A job can match both. The job title must match a defined role family; description-only skill mentions cannot qualify unrelated vacancies. Cards are colour-coded and explicitly labelled Kike (green), Jesse (purple), or Both (blue). Kike's known NGN salary floor is ₦300,000/month; Jesse's is ₦2,000,000/month. Undisclosed and foreign-currency salaries remain visible for review. These are automated screening suggestions, not guarantees; review the original listing before applying. Kike is the administrative/business-management profile; Jesse is the e-commerce/marketplace profile.
 
 ## Editing the candidate profile
 
-The current discovery logic is broad and focused on remote roles with Nigeria/Africa/worldwide eligibility. To tune job titles, edit source query parameters in `lib/jobs.ts` (especially the Adzuna query) and the client category filters in `app/page.tsx`. For a more advanced matching layer, add an explicit relevance score and role keywords before saving records.
+Matching is intentionally title-first and conservative. To change target roles, edit the candidate title patterns in `lib/jobs.ts` and add a regression case to `tests/profile-matching.test.cjs`. Description-only keyword mentions do not qualify an unrelated job.
 
 
-### Separate salary floor
-
-The `kike` profile applies a minimum salary floor of ₦2,000,000 per month when a listing clearly states compensation in Nigerian naira. Explicitly lower NGN salaries are not tagged as a match for `kike`. The Jesse profile is unaffected. Listings with undisclosed salary or a salary in another currency are retained because the free feeds do not provide a reliable FX-normalized comparison; check those listings manually. The database migration adds `min_salary_ngn_monthly` and can be re-run safely.
+## Candidate matching (corrected)
+- **Kike**: Business Management undergraduate; administrative and legal-office secretarial experience; project coordination; business operations; junior data/reporting, HR, recruitment and business-support roles. NGN salary floor: ₦300,000/month.
+- **Jesse**: e-commerce and marketplace management across eBay, Amazon and Walmart; pricing, margin and sales analysis; inventory reconciliation; SQL, PostgreSQL, Tableau and Excel. NGN salary floor: ₦2,000,000/month.
+- Card ownership colours: Kike = green; Jesse = purple; Both = blue. Every job card displays a candidate badge.
+- Marketing, social media, SEO, unrelated sales, cybersecurity, software engineering and unrelated customer-support roles are excluded by title.
