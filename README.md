@@ -9,7 +9,7 @@ A Next.js + Supabase remote-job catalogue designed for Vercel. The homepage show
 - Conservatively includes only remote listings whose source text explicitly indicates Nigeria, Africa, worldwide/global or any-country eligibility. A remote label alone is not enough.
 - Deduplicates by application URL and preserves the first-found timestamp while updating `last_seen_at`.
 - Shows the latest six jobs at the top and the remaining saved catalogue below, ordered by first-found date.
-- Supports two separate candidate profiles (Kike's e-commerce/marketplace/business-analysis profile and Jesse's administration/project-coordination/junior-data profile) using transparent keyword-based matching. Visitors can switch between both profiles or view the combined catalogue.
+- Supports two separate candidate profiles (Kike's administration/project-coordination/junior-data profile and Jesse's e-commerce/marketplace/business-analysis profile) using transparent keyword-based matching. Visitors can switch between both profiles or view the combined catalogue.
 - Stores source and sync history in Supabase.
 
 ## Zero-budget architecture
@@ -52,7 +52,7 @@ npm run dev
 
 ## Two candidate profiles
 
-The homepage profile selector filters the shared catalogue: `kike` targets e-commerce, marketplace, business/data analysis, SQL, reporting, pricing, inventory and commercial operations roles; `jesse` targets administration, legal secretarial, junior data/reporting, HR/recruitment, project coordination and executive/business support roles. A job can match both. These tags are keyword-based and need human review.
+The homepage profile selector filters the shared catalogue: `kike` targets administration, legal secretarial, junior data/reporting, HR/recruitment, project coordination and executive/business support roles; `jesse` targets e-commerce, marketplace, business/data analysis, SQL, reporting, pricing, inventory and commercial operations roles. A job can match both. The job title must match a defined role family; description-only skill mentions cannot qualify unrelated vacancies. Cards are colour-coded and explicitly labelled Kike (green), Jesse (purple), or Both (blue). Kike's known NGN salary floor is ₦300,000/month; Jesse's is ₦2,000,000/month. Undisclosed and foreign-currency salaries remain visible for review. These are automated screening suggestions, not guarantees; review the original listing before applying.
 
 ## Editing the candidate profile
 
