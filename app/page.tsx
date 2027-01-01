@@ -1,28 +1,334 @@
-'use client';
-import { useEffect, useMemo, useState } from 'react';
-import { Search, BriefcaseBusiness, MapPin, Clock3, ExternalLink, RefreshCw, ArrowUpRight, Database, ShieldCheck, CalendarDays } from 'lucide-react';
 
-type Job = { match_profiles?:string[]; id:string; title:string; company:string; location:string|null; remote_type:string; nigeria_eligibility:string; description:string|null; salary:string|null; category:string|null; apply_url:string; posted_at:string|null; found_at:string; source:string; status:string };
-type Payload = { jobs:Job[]; latestSync:{finished_at:string|null;inserted_count:number;updated_count:number;error:string|null}|null; error?:string };
-const fmt = (s:string|null) => s ? new Date(s).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) : 'Not stated';
-const categories = ['All','Data','Analytics','Operations','Administration','Human Resources','Recruitment','Project','Business Support','Executive'];
-function relative(s:string) { const d = Math.max(0,Date.now()-new Date(s).getTime()); const h=Math.floor(d/36e5); if(h<1)return 'Just found'; if(h<24)return `${h}h ago`; const days=Math.floor(h/24); return `${days}d ago`; }
-export default function Home() {
- const [jobs,setJobs]=useState<Job[]>([]),[q,setQ]=useState(''),[category,setCategory]=useState('All'),[profile,setProfile]=useState('both'),[loading,setLoading]=useState(true),[error,setError]=useState(''),[latest,setLatest]=useState<Payload['latestSync']>(null);
- async function load() { setLoading(true); setError(''); try { const p=new URLSearchParams(); if(q)p.set('q',q); if(category!=='All')p.set('category',category); if(profile!=='both')p.set('profile',profile); const r=await fetch(`/api/jobs?${p}`,{cache:'no-store'}); const data:Payload=await r.json(); if(!r.ok)throw new Error(data.error||'Could not load catalogue'); setJobs(data.jobs);setLatest(data.latestSync); } catch(e){setError(e instanceof Error?e.message:'Something went wrong');} finally{setLoading(false);} }
- useEffect(()=>{const t=setTimeout(()=>{void load();},250);return()=>clearTimeout(t);},[q,category,profile]);
- const latestJobs=useMemo(()=>jobs.slice(0,6),[jobs]); const archivedJobs=useMemo(()=>jobs.slice(6),[jobs]);
- return <main>
-  <header className="topbar"><a className="brand" href="#top"><span className="brand-mark">K</span><span>Kike's <b>Jobs</b></span></a><nav><a href="#latest">Latest jobs</a><a href="#catalogue">Catalogue</a><a href="#how">How it works</a></nav><a className="top-cta" href="#catalogue">Explore jobs <ArrowUpRight size={16}/></a></header>
-  <section className="hero" id="top"><div className="hero-copy"><div className="eyebrow"><span className="pulse"/> REMOTE CAREER RADAR · TWO CANDIDATE PROFILES</div><h1>Find your next<br/><em>great opportunity.</em></h1><p className="hero-text">A shared catalogue of remote roles for two candidate profiles. Fresh discoveries, useful details, and a record of when every job was found.</p><div className="hero-actions"><a className="primary-btn" href="#latest">Browse latest jobs <ArrowUpRight size={17}/></a><span className="trust"><ShieldCheck size={16}/> Nigeria eligibility screened</span></div><div className="hero-stats"><div><strong>{jobs.length}</strong><span>open listings</span></div><div><strong>Daily</strong><span>morning discovery</span></div><div><strong>08:00</strong><span>Lagos time</span></div></div></div><div className="hero-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="floating-card card-a"><span className="mini-icon green"><BriefcaseBusiness size={17}/></span><div><b>Remote roles</b><small>Worldwide · Nigeria eligible</small></div><span className="dot-live"/></div><div className="floating-card card-b"><span className="mini-icon purple"><Database size={17}/></span><div><b>Job catalogue</b><small>Every discovery is archived</small></div></div><div className="calendar-tile"><CalendarDays size={27}/><strong>08:00</strong><small>DAILY JOB PULL</small><span className="calendar-line"/></div><div className="hero-ring"/></div></section>
-  <section className="search-wrap" id="catalogue"><div className="search-heading"><div><span className="section-kicker">THE OPPORTUNITY INDEX</span><h2>Find a role that fits.</h2></div><div className="sync-status"><span className="status-dot"/><span>{latest?.finished_at?`Last pull ${fmt(latest.finished_at)}`:'Daily sync scheduled · 8:00 AM WAT'}</span></div></div><div className="profile-switch" aria-label="Candidate profile"><span>Showing matches for</span><button className={profile==='both'?'profile-active':''} onClick={()=>setProfile('both')}>Both profiles</button><button className={profile==='you'?'profile-active':''} onClick={()=>setProfile('you')}>Your profile</button><button className={profile==='girlfriend'?'profile-active':''} onClick={()=>setProfile('girlfriend')}>Girlfriend</button></div><div className="searchbar"><Search size={20}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search job title, company or skill..."/><span className="search-hint">⌘ K</span></div><div className="chips">{categories.map(c=><button key={c} className={category===c?'chip active':'chip'} onClick={()=>setCategory(c)}>{c}</button>)}</div></section>
-  <section className="jobs-section" id="latest"><div className="list-head"><div><span className="section-kicker">FRESHLY DISCOVERED</span><h2>Latest opportunities</h2><p>Newest listings appear first, with the date each was added to Kike's Jobs.</p></div><div className="result-count">{jobs.length} <span>OPEN JOBS</span></div></div>
-   {error&&<div className="error-box">{error}. Check your Supabase setup and try again.</div>}
-   {loading?<div className="loading"><RefreshCw className="spin"/> Loading the job catalogue...</div>:latestJobs.length===0?<div className="empty"><BriefcaseBusiness size={30}/><h3>No matching jobs yet</h3><p>New eligible roles will appear after the next successful daily pull. Try a broader search or category.</p></div>:<div className="job-grid">{latestJobs.map((j,i)=><article className="job-card" key={j.id}><div className="job-card-top"><span className="company-avatar">{j.company.slice(0,1).toUpperCase()}</span><span className="found-pill"><span/> {relative(j.found_at)}</span></div><div className="job-company">{j.company}</div><h3>{j.title}</h3><div className="job-meta"><span><MapPin size={14}/> {j.location||'Remote'}</span><span><Clock3 size={14}/> {j.remote_type}</span></div>{j.salary&&<div className="salary">{j.salary}</div>}<p className="job-desc">{(j.description||'No description supplied by source.').slice(0,170)}{(j.description||'').length>170?'…':''}</p><div className="job-foot"><span className="eligibility"><ShieldCheck size={14}/> {j.nigeria_eligibility}</span><a href={j.apply_url} target="_blank" rel="noreferrer">Apply <ExternalLink size={14}/></a></div><div className="found-date">Found {fmt(j.found_at)} · Source: {j.source}</div></article>)}</div>}
-  </section>
-  <section className="archive-section"><div className="list-head"><div><span className="section-kicker">THE COMPLETE RECORD</span><h2>Job catalogue</h2><p>Browse the rest of the saved opportunities, ordered by the date first found.</p></div><div className="result-count">{jobs.length} <span>RECORDS</span></div></div>{archivedJobs.length>0?<div className="job-grid">{archivedJobs.map(j=><article className="job-card" key={j.id}><div className="job-card-top"><span className="company-avatar">{j.company.slice(0,1).toUpperCase()}</span><span className="found-pill"><span/> {relative(j.found_at)}</span></div><div className="job-company">{j.company}</div><h3>{j.title}</h3><div className="job-meta"><span><MapPin size={14}/> {j.location||'Remote'}</span><span><Clock3 size={14}/> {j.remote_type}</span></div>{j.salary&&<div className="salary">{j.salary}</div>}<p className="job-desc">{(j.description||'No description supplied by source.').slice(0,170)}{(j.description||'').length>170?'…':''}</p><div className="job-foot"><span className="eligibility"><ShieldCheck size={14}/> {j.nigeria_eligibility}</span><a href={j.apply_url} target="_blank" rel="noreferrer">Apply <ExternalLink size={14}/></a></div><div className="found-date">Found {fmt(j.found_at)} · Source: {j.source}</div></article>)}</div>:<p className="archive-empty">All current matches are shown in Latest opportunities. New discoveries will be added here.</p>}</section>
-  <section className="catalogue-note"><div className="note-icon"><Database size={22}/></div><div><h3>A catalogue that remembers.</h3><p>Every eligible vacancy is saved with its first-found date. Returning listings keep their original discovery date, so you can tell what's genuinely new and browse the growing archive.</p></div><a href="#catalogue">Explore catalogue <ArrowUpRight size={15}/></a></section>
-  <section className="how" id="how"><span className="section-kicker">SIMPLE BY DESIGN</span><h2>One fresh scan. Every morning.</h2><div className="how-grid"><div><span>01</span><h3>Sources are scanned</h3><p>Free remote-job feeds are checked daily for listings that state Nigeria, Africa or worldwide eligibility. Listings are tagged against both candidate profiles.</p></div><div><span>02</span><h3>Duplicates are matched</h3><p>Existing listings are updated instead of being added again, preserving their original found date.</p></div><div><span>03</span><h3>The catalogue grows</h3><p>New discoveries rise to the top with source, eligibility, salary and application details.</p></div></div><p className="fine-print">Kike's Jobs is an independent discovery tool, not a recruiter. Free public job feeds are used for discovery; a profile match is a keyword-based suggestion, not a guarantee of eligibility. Always confirm the role is still open and that the employer accepts applicants in Nigeria on the official application page.</p></section>
-  <footer><a className="brand" href="#top"><span className="brand-mark">K</span><span>Kike's <b>Jobs</b></span></a><span>Made to make the next move easier.</span><span>© {new Date().getFullYear()} Kike's Jobs</span></footer>
- </main>;
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+type Profile = "both" | "kike" | "jesse";
+
+type Job = {
+  id: string;
+  title: string;
+  company: string;
+  location?: string | null;
+  salary?: string | null;
+  description?: string | null;
+  url: string;
+  source?: string | null;
+  employment_type?: string | null;
+  match_profiles?: string[];
+  found_at?: string | null;
+  last_seen_at?: string | null;
+};
+
+type ApiResponse = {
+  jobs?: Job[];
+  latestSync?: {
+    status?: string;
+    finished_at?: string;
+    created_at?: string;
+  } | null;
+  error?: string;
+};
+
+const PROFILE_INFO = {
+  kike: {
+    name: "Kike",
+    subtitle: "Administration · HR · Data · Business Support",
+    className: "kike",
+  },
+  jesse: {
+    name: "Jesse",
+    subtitle: "E-commerce · Marketplace · Commercial Analytics",
+    className: "jesse",
+  },
+};
+
+function formatDate(value?: string | null) {
+  if (!value) return "Recently discovered";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Recently discovered";
+
+  return date.toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function CandidateBadge({ profiles }: { profiles: string[] }) {
+  const hasKike = profiles.includes("kike");
+  const hasJesse = profiles.includes("jesse");
+
+  if (hasKike && hasJesse) {
+    return <span className="candidate-badge both">BOTH PROFILES</span>;
+  }
+
+  if (hasKike) {
+    return <span className="candidate-badge kike">KIKE</span>;
+  }
+
+  if (hasJesse) {
+    return <span className="candidate-badge jesse">JESSE</span>;
+  }
+
+  return null;
+}
+
+function JobCard({ job }: { job: Job }) {
+  const profiles = job.match_profiles ?? [];
+  const hasKike = profiles.includes("kike");
+  const hasJesse = profiles.includes("jesse");
+
+  const cardClass =
+    hasKike && hasJesse
+      ? "job-card both"
+      : hasKike
+        ? "job-card kike"
+        : "job-card jesse";
+
+  return (
+    <article className={cardClass}>
+      <div className="job-card-top">
+        <CandidateBadge profiles={profiles} />
+        <span className="job-date">{formatDate(job.found_at)}</span>
+      </div>
+
+      <h2>{job.title}</h2>
+
+      <p className="company-name">{job.company}</p>
+
+      <div className="job-details">
+        <span>📍 {job.location || "Remote"}</span>
+
+        {job.salary && <span>💰 {job.salary}</span>}
+
+        {job.employment_type && <span>💼 {job.employment_type}</span>}
+      </div>
+
+      {job.description && (
+        <p className="job-description">
+          {job.description.slice(0, 240)}
+          {job.description.length > 240 ? "..." : ""}
+        </p>
+      )}
+
+      <div className="job-card-bottom">
+        <span className="job-source">{job.source || "Job listing"}</span>
+
+        <a
+          href={job.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="apply-button"
+        >
+          Apply now ↗
+        </a>
+      </div>
+    </article>
+  );
+}
+
+export default function HomePage() {
+  const [profile, setProfile] = useState<Profile>("both");
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadJobs() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const response = await fetch("/api/jobs", {
+          cache: "no-store",
+        });
+
+        const data = (await response.json()) as ApiResponse;
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to load jobs");
+        }
+
+        if (active) {
+          setJobs(data.jobs ?? []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Unable to load jobs"
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadJobs();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleJobs = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return jobs
+      .filter((job) => {
+        const matchesProfile =
+          profile === "both" ||
+          (job.match_profiles ?? []).includes(profile);
+
+        const matchesSearch =
+          !query ||
+          `${job.title} ${job.company} ${job.location ?? ""}`
+            .toLowerCase()
+            .includes(query);
+
+        return matchesProfile && matchesSearch;
+      })
+      .sort((a, b) => {
+        const dateA = new Date(a.found_at || 0).getTime();
+        const dateB = new Date(b.found_at || 0).getTime();
+
+        return dateB - dateA;
+      });
+  }, [jobs, profile, search]);
+
+  const kikeCount = jobs.filter((job) =>
+    (job.match_profiles ?? []).includes("kike")
+  ).length;
+
+  const jesseCount = jobs.filter((job) =>
+    (job.match_profiles ?? []).includes("jesse")
+  ).length;
+
+  const bothCount = jobs.filter(
+    (job) =>
+      (job.match_profiles ?? []).includes("kike") &&
+      (job.match_profiles ?? []).includes("jesse")
+  ).length;
+
+  return (
+    <main className="site-container">
+      <header className="site-header">
+        <div>
+          <p className="eyebrow">REMOTE CAREER OPPORTUNITIES</p>
+          <h1>Kike&apos;s Jobs</h1>
+          <p className="site-subtitle">
+            Carefully matched remote opportunities for Kike and Jesse.
+          </p>
+        </div>
+
+        <div className="total-jobs">
+          <strong>{visibleJobs.length}</strong>
+          <span>matching jobs</span>
+        </div>
+      </header>
+
+      <section className="profile-section">
+        <h2>Showing matches for</h2>
+
+        <div className="profile-switch" role="group" aria-label="Candidate filter">
+          <button
+            type="button"
+            className={profile === "both" ? "active both" : ""}
+            onClick={() => setProfile("both")}
+          >
+            Both profiles
+          </button>
+
+          <button
+            type="button"
+            className={profile === "kike" ? "active kike" : ""}
+            onClick={() => setProfile("kike")}
+          >
+            Kike
+          </button>
+
+          <button
+            type="button"
+            className={profile === "jesse" ? "active jesse" : ""}
+            onClick={() => setProfile("jesse")}
+          >
+            Jesse
+          </button>
+        </div>
+
+        <div className="profile-summary">
+          <div className="profile-summary-item kike">
+            <strong>Kike</strong>
+            <span>{kikeCount} matching listings</span>
+          </div>
+
+          <div className="profile-summary-item jesse">
+            <strong>Jesse</strong>
+            <span>{jesseCount} matching listings</span>
+          </div>
+
+          <div className="profile-summary-item both">
+            <strong>Both</strong>
+            <span>{bothCount} shared listings</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="jobs-section">
+        <div className="jobs-heading">
+          <div>
+            <h2>Latest opportunities</h2>
+            <p>Newest discovered jobs appear first.</p>
+          </div>
+
+          <input
+            type="search"
+            placeholder="Search jobs or companies..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label="Search jobs"
+          />
+        </div>
+
+        {loading && (
+          <div className="empty-state">
+            Loading matching opportunities...
+          </div>
+        )}
+
+        {error && (
+          <div className="error-state">
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && visibleJobs.length === 0 && (
+          <div className="empty-state">
+            <h3>No matching jobs found</h3>
+            <p>
+              No listings currently match this candidate filter.
+              Check again after the next successful job sync.
+            </p>
+          </div>
+        )}
+
+        {!loading && !error && visibleJobs.length > 0 && (
+          <div className="jobs-grid">
+            {visibleJobs.map((job) => (
+              <JobCard key={job.id || job.url} job={job} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <footer className="site-footer">
+        Kike&apos;s Jobs · Remote opportunities for Nigeria-eligible candidates
+      </footer>
+    </main>
+  );
 }
